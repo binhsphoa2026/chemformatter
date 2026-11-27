@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChemFormatter</title>
+  <link rel="stylesheet" href="./taskpane.css" />
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script src="./chem-engine.js"></script>
+  <script src="./taskpane.js" defer></script>
+</head>
+<body>
+  <div class="header">
+    <img src="./assets/icon-64.png" alt="ChemFormatter" />
+    <div>
+      <h1>ChemFormatter</h1>
+      <p>Định dạng hóa học 1-Click cho Word macOS</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <button id="btnAuto" class="btn-primary">
+      ⚡ 1-Click Định dạng Tự động
+    </button>
+    <div class="hint">
+      Không bôi đen → quét toàn bộ file &bull; Có bôi đen → sửa vùng chọn
+    </div>
+
+    <div class="grid-2">
+      <button id="btnDoc" class="btn-secondary">📄 Toàn bộ file</button>
+      <button id="btnPara" class="btn-secondary">¶ Đoạn hiện tại</button>
+      <button id="btnSel" class="btn-secondary">✂️ Vùng bôi đen</button>
+      <button id="btnClear" class="btn-secondary btn-danger-soft">🧹 Xóa chỉ số</button>
+    </div>
+
+    <div id="statusBox" class="status-box"></div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Tùy chọn nhận diện</h2>
+
+    <label class="toggle-row">
+      <input type="checkbox" id="chkSub" checked />
+      <div>
+        <span class="toggle-label">Chỉ số dưới công thức hóa học</span>
+        <span class="toggle-sub">H2SO4 → H₂SO₄, Ca(OH)2 → Ca(OH)₂, (C6H10O5)n</span>
+      </div>
+    </label>
+
+    <label class="toggle-row">
+      <input type="checkbox" id="chkIon" checked />
+      <div>
+        <span class="toggle-label">Chỉ số trên điện tích ion</span>
+        <span class="toggle-sub">Fe3+ → Fe³⁺, NH4+ → NH₄⁺, SO4^2- → SO₄²⁻</span>
+      </div>
+    </label>
+
+    <label class="toggle-row">
+      <input type="checkbox" id="chkArrow" checked />
+      <div>
+        <span class="toggle-label">Mũi tên phản ứng &amp; nhiệt độ</span>
+        <span class="toggle-sub">-&gt; → →, &lt;=&gt; → ⇌, t0 → t°</span>
+      </div>
+    </label>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Xem thử trực tiếp</h2>
+    <textarea id="previewInput" class="preview-input">Fe2(SO4)3 + 3Ba(OH)2 -> 3BaSO4 + 2Fe(OH)3 (t0)
+SO4^2- + Ba2+ <=> BaSO4</textarea>
+    <div id="previewOutput" class="preview-output"></div>
+  </div>
+
+  <div class="footer-note">
+    Mẹo: Bấm thẳng nút <strong>ChemFormat</strong> trên tab <strong>Home</strong> để chạy 1-Click không cần mở bảng này. Hoàn tác bằng <strong>Cmd + Z</strong>.
+  </div>
+</body>
+</html>
