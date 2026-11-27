@@ -91,20 +91,25 @@
     }
     .os-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       background: #e2e8f0;
       padding: 4px;
       border-radius: 10px;
       margin: 14px 0 18px;
     }
+    @media (max-width: 640px) {
+      .os-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
     .os-tab {
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 9px 10px;
+      padding: 9px 6px;
       border-radius: 8px;
       cursor: pointer;
       transition: background 0.15s, color 0.15s, box-shadow 0.15s;
@@ -256,7 +261,8 @@
       <!-- Platform selector -->
       <div class="os-tabs" role="tablist">
         <button class="os-tab active" data-os="mac">🍎 macOS</button>
-        <button class="os-tab" data-os="win">🪟 Windows</button>
+        <button class="os-tab" data-os="win">🪟 Win (2019–365)</button>
+        <button class="os-tab" data-os="winold">💾 Win (2010–2016)</button>
         <button class="os-tab" data-os="web">🌐 Word Web</button>
       </div>
 
@@ -307,6 +313,28 @@
         </ol>
         <div class="note">
           <strong>Mẹo:</strong> Nếu máy Windows của bạn bị công ty khóa quyền tạo thư mục chia sẻ, hãy chuyển sang tab <strong>🌐 Word Web</strong> bên cạnh để nạp trực tiếp file <code>ChemFormatter.xml</code> trong 5 giây mà không cần quyền Admin.
+        </div>
+      </div>
+
+      <!-- ==================== WINDOWS OFFICE 2010 - 2016 ==================== -->
+      <div id="os-winold" class="os-panel">
+        <h3 style="font-size:15px;margin:0 0 6px;">Bộ cài nhanh Offline cho Word Windows bản cũ (Office 2010 / 2013 / 2016):</h3>
+        <p style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">
+          Chạy <strong>100% offline</strong> (không cần Office 365 hay kết nối mạng), tự đóng gói file <code>ChemFormatter.dotm</code> vào thư mục <code>STARTUP</code> của Word và hiện sẵn cụm nút <strong>ChemFormatter</strong> (<em>ChemFormat</em>, <em>Cân bằng PT</em>, <em>Đoạn hiện tại</em>, <em>Xóa chỉ số</em>) ngay trên tab <strong>Home</strong>!
+        </p>
+        <div class="btn-row">
+          <a href="./downloads/ChemFormatter-Office2010-2016-Windows.zip" download class="btn btn-win">
+            ⬇️ Tải bộ cài nhanh Office 2010–2016 (.zip)
+          </a>
+        </div>
+        <ol class="steps" style="font-size:13.5px;">
+          <li>Bấm nút ở trên để tải file <strong><code>ChemFormatter-Office2010-2016-Windows.zip</code></strong> về máy Windows.</li>
+          <li><strong>Giải nén</strong> toàn bộ file nén ra một thư mục.</li>
+          <li>Lưu &amp; đóng các file Word đang mở, sau đó <strong>nhấp đúp</strong> vào file <code>Install-Office-2010-2016.bat</code> <em>(nếu Windows SmartScreen hỏi, chọn <strong>More info → Run anyway</strong>)</em>.</li>
+          <li>Chờ 3–5 giây, Word sẽ tự mở lên với cụm nút <strong>ChemFormatter</strong> nằm sẵn ở góc phải tab <strong>Home</strong>!</li>
+        </ol>
+        <div class="note">
+          <strong>Mẹo chia sẻ:</strong> Sau khi chạy xong 1 lần trên máy Windows, trong thư mục giải nén sẽ tự xuất hiện file <code>ChemFormatter-ReadyToShare.dotm</code> — bạn có thể gửi trực tiếp file đó cho đồng nghiệp thả vào <code>%APPDATA%\Microsoft\Word\STARTUP</code> là dùng ngay!
         </div>
       </div>
 
@@ -364,7 +392,7 @@ Polime & hữu cơ: (C6H10O5)n, (-CH2-CH2-)n, CnH2n+2, Vitamin B12, 25 m2.</text
         document.querySelectorAll(".os-tab").forEach((btn) => {
           btn.classList.toggle("active", btn.getAttribute("data-os") === os);
         });
-        ["mac", "win", "web"].forEach((k) => {
+        ["mac", "win", "winold", "web"].forEach((k) => {
           document.getElementById("os-" + k).classList.toggle("active", k === os);
         });
       }
