@@ -4,19 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChemFormatter Pro</title>
-  <link rel="stylesheet" href="./taskpane.css" />
+  <link rel="stylesheet" href="./taskpane.css?v=2.1.0" />
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-  <script src="./chem-engine.js"></script>
-  <script src="./exam-tools.js"></script>
-  <script src="./taskpane.js" defer></script>
+  <script src="./chem-engine.js?v=2.1.0"></script>
+  <script src="./chem-balancer.js?v=2.1.0"></script>
+  <script src="./exam-tools.js?v=2.1.0"></script>
+  <script src="./taskpane.js?v=2.1.0" defer></script>
 </head>
 <body>
   <div class="header">
-    <img src="./assets/icon-64.png" alt="ChemFormatter" />
-    <div>
-      <h1>ChemFormatter Pro</h1>
-      <p>Hóa học &amp; Soạn/Trộn đề trắc nghiệm cho Word macOS</p>
+    <div class="header-left">
+      <img src="./assets/icon-64.png" alt="ChemFormatter" />
+      <div>
+        <h1>ChemFormatter Pro</h1>
+        <p id="versionLabel">v2.1.0 &bull; Word macOS</p>
+      </div>
     </div>
+    <button id="btnUpdate" class="btn-update" title="Kiểm tra và tải phiên bản mới nhất từ GitHub">
+      🔄 Cập nhật
+    </button>
   </div>
 
   <!-- Global status feedback -->
@@ -35,8 +41,11 @@
       <button id="btnAuto" class="btn-primary">
         ⚡ 1-Click Định dạng Hóa học
       </button>
+      <button id="btnBalanceWord" class="btn-balance">
+        ⚖️ Cân bằng PT hóa học (tại con trỏ / vùng chọn)
+      </button>
       <div class="hint">
-        Không bôi đen → quét cả file &bull; Có bôi đen → sửa vùng chọn
+        Đặt con trỏ vào dòng PT hoặc bôi đen rồi bấm Cân bằng — tự động định dạng chỉ số!
       </div>
 
       <div class="grid-2">
@@ -44,6 +53,17 @@
         <button id="btnPara" class="btn-secondary">¶ Đoạn hiện tại</button>
         <button id="btnSel" class="btn-secondary">✂️ Vùng bôi đen</button>
         <button id="btnClear" class="btn-secondary btn-danger-soft">🧹 Xóa chỉ số</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">⚖️ Cân bằng nhanh &amp; Chèn vào Word</h2>
+      <input id="balanceInput" class="input-sm" type="text" value="KMnO4 + HCl -> KCl + MnCl2 + Cl2 + H2O" placeholder="Nhập PT (vd: Fe + O2 -> Fe3O4 hoặc Fe2+ + MnO4- + H+ -> ...)" />
+      <div id="balanceOutput" class="preview-output" style="margin-top:6px;"></div>
+      <div class="field-row">
+        <button id="btnInsertBalanced" class="btn-secondary" style="flex:1;font-weight:600;">
+          ➕ Chèn PT đã cân bằng vào Word
+        </button>
       </div>
     </div>
 

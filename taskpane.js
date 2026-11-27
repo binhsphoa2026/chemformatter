@@ -1,11 +1,13 @@
 /**
  * Taskpane UI controller for ChemFormatter Pro (Word Office 365 macOS, Windows, Web)
  */
-/* global Office, Word, ChemEngine, ExamTools */
+/* global Office, Word, ChemEngine, ChemBalancer, ExamTools */
 (function () {
   "use strict";
 
+  const CURRENT_VERSION = "2.1.0";
   const STORAGE_KEY = "chemformatter_prefs";
+  let lastBalancedText = "";
 
   function getOptionsFromUI() {
     return {
@@ -43,6 +45,64 @@
     outEl.innerHTML = ChemEngine.previewHtml(inp, getOptionsFromUI());
   }
 
+  function updateBalancePreview() {
+    const inp = document.getElementById("balanceInput").value;
+    const outEl = document.getElementById("balanceOutput");
+    const res = ChemBalancer.balanceEquation(inp);
+    if (res.ok) {
+      lastBalancedText = res.balancedText;
+      outEl.innerHTML = ChemEngine.previewHtml(res.balancedText, ChemEngine.DEFAULT_OPTIONS);
+      outEl.style.color = "";
+    } else {
+      lastBalancedText = "";
+      outEl.textContent = res.error;
+      outEl.style.color = "#b91c1c";
+    }
+  }
+
+  async function fetchRemoteVersion() {
+    const resp = await fetch("./version.json?t=" + Date.now(), { cache: "no-store" });
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    return resp.json();
+  }
+
+  async function checkForUpdateSilently() {
+    try {
+      const info = await fetchRemoteVersion();
+      if (info && info.version && info.version !== CURRENT_VERSION) {
+        const btn = document.getElementById("btnUpdate");
+        btn.textContent = "⬆️ Có v" + info.version;
+        btn.classList.add("has-update");
+        btn.title = "Bấm để cập nhật lên v" + info.version + (info.notes ? ": " + info.notes : "");
+      }
+    } catch (_e) {
+      // Offline or local file mode — ignore silently
+    }
+  }
+
+  async function runForceUpdate() {
+    const btn = document.getElementById("btnUpdate");
+    btn.disabled = true;
+    btn.textContent = "⏳ Đang tải...";
+
+    let targetVer = CURRENT_VERSION;
+    try {
+      // Clear CacheStorage if supported
+      if (typeof caches !== "undefined" && caches.keys) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      const info = await fetchRemoteVersion();
+      if (info && info.version) targetVer = info.version;
+    } catch (_e) {
+      // Proceed with timestamp cache-busted reload anyway
+    }
+
+    const baseUrl = window.location.origin + window.location.pathname;
+    const sep = baseUrl.includes("?") ? "&" : "?";
+    window.location.replace(baseUrl + sep + "v=" + encodeURIComponent(targetVer) + "&t=" + Date.now());
+  }
+
   function showStatus(msg, isWarn) {
     const box = document.getElementById("statusBox");
     box.textContent = msg;
@@ -50,7 +110,7 @@
   }
 
   function setBusy(busy) {
-    const buttons = document.querySelectorAll("button:not(.tab-btn)");
+    const buttons = document.querySelectorAll("button:not(.tab-btn):not(.btn-update)");
     buttons.forEach((b) => {
       b.disabled = busy;
     });
@@ -118,6 +178,10 @@
     initArrowPresets();
     loadPrefsToUI();
     updatePreview();
+    updateBalancePreview();
+    checkForUpdateSilently();
+
+    document.getElementById("btnUpdate").addEventListener("click", runForceUpdate);
 
     ["chkSub", "chkIon", "chkArrow"].forEach((id) => {
       document.getElementById(id).addEventListener("change", () => {
@@ -127,6 +191,7 @@
     });
 
     document.getElementById("previewInput").addEventListener("input", updatePreview);
+    document.getElementById("balanceInput").addEventListener("input", updateBalancePreview);
 
     // ===== TAB 1: CHEMISTRY =====
     const runFormat = (mode) =>
@@ -149,6 +214,28 @@
     document.getElementById("btnDoc").addEventListener("click", () => runFormat("document"));
     document.getElementById("btnPara").addEventListener("click", () => runFormat("paragraph"));
     document.getElementById("btnSel").addEventListener("click", () => runFormat("selection"));
+
+    document.getElementById("btnBalanceWord").addEventListener("click", () =>
+      withWordTask(async () => {
+        const res = await ChemBalancer.balanceInWord(ChemEngine);
+        if (!res.ok) {
+          showStatus("Không cân bằng được: " + res.error, true);
+        } else {
+          showStatus("⚖️ Đã cân bằng & định dạng chỉ số xong!\n" + res.balancedText + " (Cmd+Z để hoàn tác)", false);
+        }
+      })
+    );
+
+    document.getElementById("btnInsertBalanced").addEventListener("click", () =>
+      withWordTask(async () => {
+        if (!lastBalancedText) {
+          showStatus("Phương trình chưa hợp lệ — hãy kiểm tra lại ô nhập ở trên.", true);
+          return;
+        }
+        await ChemBalancer.insertBalancedInWord(lastBalancedText, ChemEngine);
+        showStatus("⚖️ Đã chèn phương trình cân bằng chuẩn chỉ số vào Word!", false);
+      })
+    );
 
     document.getElementById("btnClear").addEventListener("click", () =>
       withWordTask(async () => {
