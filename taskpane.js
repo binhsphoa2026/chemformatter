@@ -1,11 +1,11 @@
 /**
- * Taskpane UI controller for ChemFormatter Pro (Word Office 365 macOS, Windows, Web)
+ * Taskpane UI controller for ChemFormatter v3.0.0 (Word Office 365 macOS, Windows, Web)
  */
-/* global Office, Word, ChemEngine, ChemBalancer, ExamTools */
+/* global Office, Word, ChemEngine, ChemBalancer */
 (function () {
   "use strict";
 
-  const CURRENT_VERSION = "2.1.1";
+  const CURRENT_VERSION = "3.0.0";
   const STORAGE_KEY = "chemformatter_prefs";
   let lastBalancedText = "";
 
@@ -87,7 +87,6 @@
 
     let targetVer = CURRENT_VERSION;
     try {
-      // Clear CacheStorage if supported
       if (typeof caches !== "undefined" && caches.keys) {
         const keys = await caches.keys();
         await Promise.all(keys.map((k) => caches.delete(k)));
@@ -95,7 +94,7 @@
       const info = await fetchRemoteVersion();
       if (info && info.version) targetVer = info.version;
     } catch (_e) {
-      // Proceed with timestamp cache-busted reload anyway
+      // Proceed with cache-busted reload anyway
     }
 
     const baseUrl = window.location.origin + window.location.pathname;
@@ -110,7 +109,7 @@
   }
 
   function setBusy(busy) {
-    const buttons = document.querySelectorAll("button:not(.tab-btn):not(.btn-update)");
+    const buttons = document.querySelectorAll("button:not(.btn-update)");
     buttons.forEach((b) => {
       b.disabled = busy;
     });
@@ -136,25 +135,6 @@
     }
   }
 
-  function initTabs() {
-    const tabBtns = document.querySelectorAll(".tab-btn");
-    const panels = {
-      chem: document.getElementById("panel-chem"),
-      exam: document.getElementById("panel-exam"),
-      mix: document.getElementById("panel-mix")
-    };
-
-    tabBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.getAttribute("data-tab");
-        tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
-        Object.keys(panels).forEach((key) => {
-          panels[key].classList.toggle("active", key === target);
-        });
-      });
-    });
-  }
-
   function initArrowPresets() {
     const grid = document.getElementById("arrowGrid");
     grid.innerHTML = "";
@@ -174,7 +154,6 @@
   }
 
   function initUI() {
-    initTabs();
     initArrowPresets();
     loadPrefsToUI();
     updatePreview();
@@ -193,7 +172,6 @@
     document.getElementById("previewInput").addEventListener("input", updatePreview);
     document.getElementById("balanceInput").addEventListener("input", updateBalancePreview);
 
-    // ===== TAB 1: CHEMISTRY =====
     const runFormat = (mode) =>
       withWordTask(async () => {
         const res = await ChemEngine.formatInWord(mode, getOptionsFromUI());
@@ -206,7 +184,7 @@
               : res.scope === "paragraph"
               ? "đoạn hiện tại"
               : "toàn bộ tài liệu";
-          showStatus(`Hoàn tất! Đã áp dụng ${res.applied} thay đổi trong ${scopeLabel}. (Cmd+Z để hoàn tác)`, false);
+          showStatus(`Hoàn tất! Đã áp dụng ${res.applied} thay đổi trong ${scopeLabel}. (Cmd/Ctrl+Z để hoàn tác)`, false);
         }
       });
 
@@ -221,7 +199,7 @@
         if (!res.ok) {
           showStatus("Không cân bằng được: " + res.error, true);
         } else {
-          showStatus("⚖️ Đã cân bằng & định dạng chỉ số xong!\n" + res.balancedText + " (Cmd+Z để hoàn tác)", false);
+          showStatus("⚖️ Đã cân bằng & định dạng chỉ số xong!\n" + res.balancedText + " (Cmd/Ctrl+Z để hoàn tác)", false);
         }
       })
     );
@@ -260,81 +238,13 @@
 
     const runNumNorm = (mode, label) =>
       withWordTask(async () => {
-        const res = await ExamTools.normalizeNumbersInWord(mode);
+        const res = await ChemEngine.normalizeNumbersInWord(mode);
         showStatus(`Chuẩn hóa (${label}): Đã sửa ${res.applied} vị trí.`, false);
       });
 
     document.getElementById("btnNumComma0").addEventListener("click", () => runNumNorm("comma0", "1,20 → 1,2"));
     document.getElementById("btnNumDot0").addEventListener("click", () => runNumNorm("dot0", "1.20 → 1.2"));
     document.getElementById("btnNumCommaSp").addEventListener("click", () => runNumNorm("commaSpace", "1, 2 → 1,2"));
-
-    // ===== TAB 2: EXAM EDITOR =====
-    document.getElementById("btnSplitOpts").addEventListener("click", () =>
-      withWordTask(async () => {
-        const res = await ExamTools.splitOptionsInWord();
-        showStatus(`Đã tách xuống dòng ${res.applied} phương án A/B/C/D.`, false);
-      })
-    );
-
-    document.getElementById("btnRemoveBlanks").addEventListener("click", () =>
-      withWordTask(async () => {
-        const res = await ExamTools.removeBlankParagraphsInWord();
-        showStatus(`Đã xóa ${res.removed} dòng trắng thừa (giữ nguyên hình ảnh).`, false);
-      })
-    );
-
-    document.getElementById("btnRemoveSpaces").addEventListener("click", () =>
-      withWordTask(async () => {
-        const res = await ExamTools.removeExtraSpacesInWord();
-        showStatus(`Đã thu gọn ${res.applied} vị trí khoảng trắng thừa.`, false);
-      })
-    );
-
-    document.getElementById("btnRenumber").addEventListener("click", () =>
-      withWordTask(async () => {
-        const prefix = document.getElementById("renumPrefix").value;
-        const start = document.getElementById("renumStart").value;
-        const res = await ExamTools.renumberQuestionsInWord(prefix, start);
-        showStatus(`Tìm thấy ${res.renumbered} câu hỏi — đã đánh lại số ${res.changed} câu.`, false);
-      })
-    );
-
-    const runDupes = (removeFlag) =>
-      withWordTask(async () => {
-        const res = await ExamTools.findDuplicatesInWord(removeFlag);
-        if (res.duplicateCount === 0) {
-          showStatus(`Đã kiểm tra ${res.totalQuestions} câu: Không phát hiện câu trùng lặp!`, false);
-        } else {
-          const actionText = removeFlag ? "Đã xóa" : "Đã tô vàng";
-          const preview = res.details.slice(0, 8).join("\n");
-          const more = res.details.length > 8 ? `\n... và ${res.details.length - 8} câu khác` : "";
-          showStatus(`${actionText} ${res.duplicateCount} câu trùng lặp:\n${preview}${more}`, !removeFlag);
-        }
-      });
-
-    document.getElementById("btnFindDupes").addEventListener("click", () => runDupes(false));
-    document.getElementById("btnRemoveDupes").addEventListener("click", () => runDupes(true));
-
-    // ===== TAB 3: EXAM SHUFFLER =====
-    document.getElementById("btnMixExam").addEventListener("click", () =>
-      withWordTask(async () => {
-        const cfg = {
-          numVersions: document.getElementById("mixCount").value,
-          startCode: document.getElementById("mixStartCode").value,
-          shuffleQuestions: document.getElementById("mixShuffleQ").checked,
-          shuffleOptions: document.getElementById("mixShuffleOpt").checked
-        };
-        const res = await ExamTools.mixExamInWord(cfg);
-        if (!res.ok) {
-          showStatus(res.message, true);
-        } else {
-          showStatus(
-            `Trộn đề thành công!\n• ${res.questionCount} câu × ${res.numVersions} mã đề (${res.codes.join(", ")})\n• Nhận diện đáp án: ${res.detectedAnswers}/${res.questionCount} câu.\nĐã chèn các mã đề & Bảng đáp án ở cuối tài liệu.`,
-            false
-          );
-        }
-      })
-    );
   }
 
   if (typeof Office !== "undefined" && Office.onReady) {

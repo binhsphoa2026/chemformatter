@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChemFormatter Pro — Add-in 1-Click Hóa học cho Word (macOS &amp; Windows)</title>
-  <script src="./chem-engine.js?v=2.1.1"></script>
-  <script src="./chem-balancer.js?v=2.1.1"></script>
+  <title>ChemFormatter v3.0.0 — Add-in 1-Click Hóa học cho Word (macOS &amp; Windows)</title>
+  <script src="./chem-engine.js?v=3.0.0"></script>
+  <script src="./chem-balancer.js?v=3.0.0"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -224,24 +224,23 @@
 <body>
   <div class="container">
     <div class="hero">
-      <img src="./assets/icon-128.png" alt="ChemFormatter Pro" />
+      <img src="./assets/icon-128.png" alt="ChemFormatter" />
       <div>
-        <h1>ChemFormatter Pro cho Microsoft Word</h1>
-        <p>Add-in chuẩn Office 365 cho <strong>macOS, Windows &amp; Word Web</strong> — Không dùng VBA, nút 1-Click ngay trên Ribbon.</p>
+        <h1>ChemFormatter cho Microsoft Word</h1>
+        <p>Add-in Hóa học chuẩn Office 365 cho <strong>macOS, Windows &amp; Word Web</strong> — Không dùng VBA, nút 1-Click ngay trên Ribbon.</p>
       </div>
     </div>
 
     <div class="feature-pills">
       <span class="pill">⚡ 1-Click Chỉ số Hóa học &amp; Ion</span>
       <span class="pill">⚖️ Cân bằng PT Oxi hóa-Khử &amp; Ion</span>
-      <span class="pill">➡️ 12 Mũi tên Điều kiện (Equation)</span>
-      <span class="pill">📝 Soạn đề &amp; Lọc câu trùng</span>
-      <span class="pill">🔀 Trộn đề giữ nguyên H₂O / Ảnh</span>
+      <span class="pill">➡️ 12 Mũi tên Điều kiện (Word Equation)</span>
+      <span class="pill">🔢 Chuẩn hóa số thập phân</span>
       <span class="pill">🔄 Tự động cập nhật</span>
     </div>
 
     <div class="card">
-      <h2>Cài đặt vào Microsoft Word <span class="badge">v2.1.1 &bull; Chỉ làm 1 lần</span></h2>
+      <h2>Cài đặt vào Microsoft Word <span class="badge">v3.0.0 &bull; Chỉ làm 1 lần</span></h2>
 
       <div id="httpsWarn" class="warn-banner">
         Lưu ý: Bạn đang mở trang này ở máy cục bộ. Hãy mở qua đường dẫn <code>https://...</code> trên GitHub Pages hoặc Cloudflare Pages để tạo bộ cài chuẩn.
@@ -294,7 +293,7 @@
       <div id="os-win" class="os-panel">
         <h3 style="font-size:15px;margin:0 0 6px;">Cài đặt 1-Click cho Word trên Windows (Office 365 / 2019 / 2021):</h3>
         <p style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">
-          Bộ cài tự động tạo thư mục chia sẻ nội bộ và đăng ký <strong>ChemFormatter Pro</strong> vào Word Windows (không dùng VBA, dùng chung bản cập nhật với macOS).
+          Bộ cài tự động tạo thư mục chia sẻ nội bộ và đăng ký <strong>ChemFormatter v3.0.0</strong> vào Word Windows (không dùng VBA, dùng chung bản cập nhật với macOS).
         </p>
         <div class="btn-row">
           <button id="btnDownloadWinBat" class="btn btn-win">⬇️ Tải bộ cài 1-Click Windows (.bat)</button>
@@ -304,7 +303,7 @@
           <li>Bấm nút <strong>Tải bộ cài 1-Click Windows (.bat)</strong> ở trên.</li>
           <li><strong>Nhấp đúp</strong> vào file <code>Install-ChemFormatter-Windows.bat</code> vừa tải về <em>(nếu Windows hiện cảnh báo SmartScreen, bấm <strong>More info → Run anyway</strong>; khi hiện hộp thoại xác nhận quyền tạo thư mục chia sẻ, bấm <strong>Yes</strong>)</em>.</li>
           <li>Mở <strong>Microsoft Word</strong> → chọn tab <strong>Insert → Add-ins → My Add-ins</strong> → chọn tab <strong>SHARED FOLDER</strong> → nhấp vào <strong>ChemFormatter</strong> → bấm <strong>Add</strong>.</li>
-          <li><strong>Xong!</strong> Quay lại tab <strong>Home</strong>, bạn sẽ thấy ngay nút <strong>ChemFormat</strong> (1-Click) và <strong>Tùy chọn</strong> (Cân bằng PT, 12 mũi tên, Soạn đề, Trộn đề)!</li>
+          <li><strong>Xong!</strong> Quay lại tab <strong>Home</strong>, bạn sẽ thấy ngay nút <strong>ChemFormat</strong> (1-Click) và <strong>Tùy chọn</strong> (Cân bằng PT, 12 mũi tên phản ứng, Chuẩn hóa số)!</li>
         </ol>
         <div class="note">
           <strong>Mẹo:</strong> Nếu máy Windows của bạn bị công ty khóa quyền tạo thư mục chia sẻ, hãy chuyển sang tab <strong>🌐 Word Web</strong> bên cạnh để nạp trực tiếp file <code>ChemFormatter.xml</code> trong 5 giây mà không cần quyền Admin.
@@ -388,11 +387,11 @@ Polime & hữu cơ: (C6H10O5)n, (-CH2-CH2-)n, CnH2n+2, Vitamin B12, 25 m2.</text
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>9c4e7f20-8a31-4d5b-9e62-1f0b8c3d4e51</Id>
-  <Version>2.1.1.0</Version>
+  <Version>3.0.0.0</Version>
   <ProviderName>ChemFormatter</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="ChemFormatter"/>
-  <Description DefaultValue="1-Click định dạng công thức hóa học, cân bằng phương trình, soạn và trộn đề cho Microsoft Word."/>
+  <Description DefaultValue="1-Click định dạng công thức hóa học, cân bằng phương trình, điện tích ion và mũi tên phản ứng cho Microsoft Word."/>
   <IconUrl DefaultValue="${baseUrl}/assets/icon-32.png"/>
   <HighResolutionIconUrl DefaultValue="${baseUrl}/assets/icon-64.png"/>
   <SupportUrl DefaultValue="${baseUrl}/index.html"/>
@@ -474,17 +473,17 @@ Polime & hữu cơ: (C6H10O5)n, (-CH2-CH2-)n, CnH2n+2, Vitamin B12, 25 m2.</text
         <bt:Url id="LearnMore.Url" DefaultValue="${baseUrl}/index.html"/>
       </bt:Urls>
       <bt:ShortStrings>
-        <bt:String id="GetStarted.Title" DefaultValue="ChemFormatter Pro đã sẵn sàng!"/>
+        <bt:String id="GetStarted.Title" DefaultValue="ChemFormatter v3.0.0 đã sẵn sàng!"/>
         <bt:String id="Group.Label" DefaultValue="ChemFormatter"/>
         <bt:String id="AutoButton.Label" DefaultValue="ChemFormat"/>
         <bt:String id="AutoButton.Title" DefaultValue="1-Click Định dạng Hóa học"/>
         <bt:String id="TaskpaneBtn.Label" DefaultValue="Tùy chọn"/>
-        <bt:String id="TaskpaneBtn.Title" DefaultValue="Bảng điều khiển ChemFormatter Pro"/>
+        <bt:String id="TaskpaneBtn.Title" DefaultValue="Bảng điều khiển ChemFormatter"/>
       </bt:ShortStrings>
       <bt:LongStrings>
         <bt:String id="GetStarted.Desc" DefaultValue="Bấm nút ChemFormat trên tab Home để định dạng công thức hóa học chỉ với 1-click."/>
         <bt:String id="AutoButton.Tooltip" DefaultValue="1-Click định dạng toàn bộ tài liệu (hoặc vùng bôi đen): H₂O, Fe³⁺, SO₄²⁻, mũi tên phản ứng."/>
-        <bt:String id="TaskpaneBtn.Tooltip" DefaultValue="Mở bảng ChemFormatter Pro: Cân bằng PT, 12 mũi tên phản ứng, Soạn đề, Trộn đề và Cập nhật."/>
+        <bt:String id="TaskpaneBtn.Tooltip" DefaultValue="Mở bảng ChemFormatter: Cân bằng PT hóa học, 12 mũi tên phản ứng, Chuẩn hóa số và Cập nhật."/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

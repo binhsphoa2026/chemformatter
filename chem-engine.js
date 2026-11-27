@@ -1382,6 +1382,118 @@
     });
   }
 
+  function findNumberNormalizations(text, mode) {
+    const edits = [];
+    if (!text) return edits;
+
+    if (mode === "comma0") {
+      const re = /(^|[^\d,])(\d+),(\d*?)0+(?=[^\d,]|$)/g;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        const prefixLen = m[1].length;
+        const start = m.index + prefixLen;
+        const oldText = m[0].slice(prefixLen);
+        const newText = m[3].length > 0 ? `${m[2]},${m[3]}` : m[2];
+        if (newText !== oldText) {
+          edits.push({ start, length: oldText.length, oldText, newText });
+        }
+      }
+    } else if (mode === "dot0") {
+      const re = /(^|[^\d.])(\d+)\.(\d*?)0+(?=[^\d.]|$)/g;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        const prefixLen = m[1].length;
+        const start = m.index + prefixLen;
+        const oldText = m[0].slice(prefixLen);
+        const newText = m[3].length > 0 ? `${m[2]}.${m[3]}` : m[2];
+        if (newText !== oldText) {
+          edits.push({ start, length: oldText.length, oldText, newText });
+        }
+      }
+    } else if (mode === "commaSpace") {
+      const re = /(\d+),\s+(\d+)/g;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        const rest = text.slice(m.index + m[0].length);
+        if (/^,\s*\d/.test(rest)) continue;
+        const before = text.slice(0, m.index);
+        if (/\d,\s*$/.test(before)) continue;
+        edits.push({ start: m.index, length: m[0].length, oldText: m[0], newText: `${m[1]},${m[2]}` });
+      }
+    }
+
+    return edits;
+  }
+
+  function applyNumberNormalizationsToString(text, mode) {
+    const edits = findNumberNormalizations(text, mode);
+    let out = text;
+    for (let i = edits.length - 1; i >= 0; i--) {
+      const e = edits[i];
+      out = out.slice(0, e.start) + e.newText + out.slice(e.start + e.length);
+    }
+    return out;
+  }
+
+  async function normalizeNumbersInWord(mode) {
+    return Word.run(async (context) => {
+      const sel = context.document.getSelection();
+      sel.load("isEmpty, text");
+      await context.sync();
+
+      const useSel = sel.isEmpty === false && sel.text && sel.text.replace(/[\r\n\u0007]/g, "").length > 0;
+      const paras = useSel ? sel.paragraphs : context.document.body.paragraphs;
+      paras.load("items/text");
+      await context.sync();
+
+      const searchOpts = { matchCase: true, matchWildcards: false };
+      const tasks = [];
+
+      for (const p of paras.items) {
+        const txt = p.text || "";
+        const edits = findNumberNormalizations(txt, mode);
+        if (edits.length === 0) continue;
+
+        const byOld = new Map();
+        for (const e of edits) {
+          if (!byOld.has(e.oldText)) {
+            const col = p.search(escapeWordSearch(e.oldText), searchOpts);
+            col.load("items/text");
+            byOld.set(e.oldText, {
+              col,
+              allOcc: findAllNonOverlapping(txt, e.oldText),
+              edits: []
+            });
+          }
+          byOld.get(e.oldText).edits.push(e);
+        }
+        tasks.push(byOld);
+      }
+
+      if (tasks.length === 0) return { applied: 0 };
+      await context.sync();
+
+      let applied = 0;
+      for (const byOld of tasks) {
+        for (const [oldText, grp] of byOld.entries()) {
+          const exact = grp.col.items.filter((it) => it.text === oldText);
+          if (exact.length !== grp.allOcc.length) continue;
+          const sorted = grp.edits.slice().sort((a, b) => b.start - a.start);
+          for (const e of sorted) {
+            const occIdx = grp.allOcc.indexOf(e.start);
+            if (occIdx !== -1 && occIdx < exact.length) {
+              exact[occIdx].insertText(e.newText, Word.InsertLocation.replace);
+              applied++;
+            }
+          }
+        }
+      }
+
+      if (applied > 0) await context.sync();
+      return { applied };
+    });
+  }
+
   return {
     DEFAULT_OPTIONS,
     REACTION_ARROWS,
@@ -1394,6 +1506,9 @@
     clearInWordSelection,
     chemTextToOmml,
     buildReactionArrowOoxml,
-    insertReactionArrowInWord
+    insertReactionArrowInWord,
+    findNumberNormalizations,
+    applyNumberNormalizationsToString,
+    normalizeNumbersInWord
   };
 });
