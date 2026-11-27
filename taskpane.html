@@ -3,76 +3,208 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChemFormatter</title>
+  <title>ChemFormatter Pro</title>
   <link rel="stylesheet" href="./taskpane.css" />
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
   <script src="./chem-engine.js"></script>
+  <script src="./exam-tools.js"></script>
   <script src="./taskpane.js" defer></script>
 </head>
 <body>
   <div class="header">
     <img src="./assets/icon-64.png" alt="ChemFormatter" />
     <div>
-      <h1>ChemFormatter</h1>
-      <p>Định dạng hóa học 1-Click cho Word macOS</p>
+      <h1>ChemFormatter Pro</h1>
+      <p>Hóa học &amp; Soạn/Trộn đề trắc nghiệm cho Word macOS</p>
     </div>
   </div>
 
-  <div class="card">
-    <button id="btnAuto" class="btn-primary">
-      ⚡ 1-Click Định dạng Tự động
-    </button>
-    <div class="hint">
-      Không bôi đen → quét toàn bộ file &bull; Có bôi đen → sửa vùng chọn
-    </div>
+  <!-- Global status feedback -->
+  <div id="statusBox" class="status-box"></div>
 
-    <div class="grid-2">
-      <button id="btnDoc" class="btn-secondary">📄 Toàn bộ file</button>
-      <button id="btnPara" class="btn-secondary">¶ Đoạn hiện tại</button>
-      <button id="btnSel" class="btn-secondary">✂️ Vùng bôi đen</button>
-      <button id="btnClear" class="btn-secondary btn-danger-soft">🧹 Xóa chỉ số</button>
-    </div>
-
-    <div id="statusBox" class="status-box"></div>
+  <!-- 3-Tab Navigation -->
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="chem">🧪 Hóa học</button>
+    <button class="tab-btn" data-tab="exam">📝 Soạn đề</button>
+    <button class="tab-btn" data-tab="mix">🔀 Trộn đề</button>
   </div>
 
-  <div class="card">
-    <h2 class="card-title">Tùy chọn nhận diện</h2>
-
-    <label class="toggle-row">
-      <input type="checkbox" id="chkSub" checked />
-      <div>
-        <span class="toggle-label">Chỉ số dưới công thức hóa học</span>
-        <span class="toggle-sub">H2SO4 → H₂SO₄, Ca(OH)2 → Ca(OH)₂, (C6H10O5)n</span>
+  <!-- ==================== TAB 1: HÓA HỌC ==================== -->
+  <div id="panel-chem" class="tab-panel active">
+    <div class="card">
+      <button id="btnAuto" class="btn-primary">
+        ⚡ 1-Click Định dạng Hóa học
+      </button>
+      <div class="hint">
+        Không bôi đen → quét cả file &bull; Có bôi đen → sửa vùng chọn
       </div>
-    </label>
 
-    <label class="toggle-row">
-      <input type="checkbox" id="chkIon" checked />
-      <div>
-        <span class="toggle-label">Chỉ số trên điện tích ion</span>
-        <span class="toggle-sub">Fe3+ → Fe³⁺, NH4+ → NH₄⁺, SO4^2- → SO₄²⁻</span>
+      <div class="grid-2">
+        <button id="btnDoc" class="btn-secondary">📄 Toàn bộ file</button>
+        <button id="btnPara" class="btn-secondary">¶ Đoạn hiện tại</button>
+        <button id="btnSel" class="btn-secondary">✂️ Vùng bôi đen</button>
+        <button id="btnClear" class="btn-secondary btn-danger-soft">🧹 Xóa chỉ số</button>
       </div>
-    </label>
+    </div>
 
-    <label class="toggle-row">
-      <input type="checkbox" id="chkArrow" checked />
-      <div>
-        <span class="toggle-label">Mũi tên phản ứng &amp; nhiệt độ</span>
-        <span class="toggle-sub">-&gt; → →, &lt;=&gt; → ⇌, t0 → t°</span>
+    <div class="card">
+      <h2 class="card-title">Chèn mũi tên phản ứng (Word Equation)</h2>
+      <div id="arrowGrid" class="grid-3"></div>
+
+      <div class="field-row" style="margin-top:9px;">
+        <input id="customArrowTop" class="input-sm" type="text" placeholder="Trên (vd: H2SO4 đ, t0)" />
+        <input id="customArrowBottom" class="input-sm" type="text" placeholder="Dưới (vd: xt, p)" />
       </div>
-    </label>
-  </div>
+      <div class="field-row">
+        <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;white-space:nowrap;cursor:pointer;">
+          <input type="checkbox" id="customArrowEq" /> Thuận nghịch (⇌)
+        </label>
+        <button id="btnInsertCustomArrow" class="btn-secondary" style="flex:1;font-weight:600;">
+          ➕ Chèn mũi tên tùy chỉnh
+        </button>
+      </div>
+    </div>
 
-  <div class="card">
-    <h2 class="card-title">Xem thử trực tiếp</h2>
-    <textarea id="previewInput" class="preview-input">Fe2(SO4)3 + 3Ba(OH)2 -> 3BaSO4 + 2Fe(OH)3 (t0)
+    <div class="card">
+      <h2 class="card-title">Chuẩn hóa số thập phân (Hóa / Lý)</h2>
+      <div class="grid-3">
+        <button id="btnNumComma0" class="btn-secondary">1,20 → 1,2</button>
+        <button id="btnNumDot0" class="btn-secondary">1.20 → 1.2</button>
+        <button id="btnNumCommaSp" class="btn-secondary">1, 2 → 1,2</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Tùy chọn nhận diện</h2>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkSub" checked />
+        <div>
+          <span class="toggle-label">Chỉ số dưới công thức</span>
+          <span class="toggle-sub">H2SO4 → H₂SO₄, Ca(OH)2, (C6H10O5)n</span>
+        </div>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkIon" checked />
+        <div>
+          <span class="toggle-label">Chỉ số trên điện tích ion</span>
+          <span class="toggle-sub">Fe3+ → Fe³⁺, NH4+, SO4^2- → SO₄²⁻</span>
+        </div>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkArrow" checked />
+        <div>
+          <span class="toggle-label">Mũi tên &amp; nhiệt độ</span>
+          <span class="toggle-sub">-&gt; → →, &lt;=&gt; → ⇌, t0 → t°</span>
+        </div>
+      </label>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Xem thử trực tiếp</h2>
+      <textarea id="previewInput" class="preview-input">Fe2(SO4)3 + 3Ba(OH)2 -> 3BaSO4 + 2Fe(OH)3 (t0)
 SO4^2- + Ba2+ <=> BaSO4</textarea>
-    <div id="previewOutput" class="preview-output"></div>
+      <div id="previewOutput" class="preview-output"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: SOẠN ĐỀ ==================== -->
+  <div id="panel-exam" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title">Chuẩn hóa bố cục đề trắc nghiệm</h2>
+      <button id="btnSplitOpts" class="btn-secondary btn-full">
+        <span>↩️ Xuống dòng phương án A. B. C. D.</span>
+        <span style="color:var(--muted);font-size:10.5px;">Tách dòng</span>
+      </button>
+      <button id="btnRemoveBlanks" class="btn-secondary btn-full">
+        <span>🧹 Xóa dòng trắng thừa</span>
+        <span style="color:var(--muted);font-size:10.5px;">Giữ nguyên ảnh</span>
+      </button>
+      <button id="btnRemoveSpaces" class="btn-secondary btn-full">
+        <span>␣ Xóa khoảng trắng thừa</span>
+        <span style="color:var(--muted);font-size:10.5px;">2+ cách → 1</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Đánh lại thứ tự câu hỏi</h2>
+      <div class="grid-2" style="margin-bottom:7px;">
+        <div>
+          <label class="field-label" for="renumPrefix">Nhãn câu</label>
+          <select id="renumPrefix" class="input-sm">
+            <option value="Câu">Câu</option>
+            <option value="Bài">Bài</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="renumStart">Bắt đầu từ số</label>
+          <input id="renumStart" class="input-sm" type="number" min="1" value="1" />
+        </div>
+      </div>
+      <button id="btnRenumber" class="btn-primary">🔢 Đánh lại thứ tự Câu 1 → n</button>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Lọc câu hỏi trùng lặp</h2>
+      <div class="grid-2">
+        <button id="btnFindDupes" class="btn-secondary">🔍 Tô vàng câu trùng</button>
+        <button id="btnRemoveDupes" class="btn-secondary btn-danger-soft">🗑️ Xóa câu trùng</button>
+      </div>
+      <div class="note-box" style="margin-top:8px;">
+        So sánh nội dung câu hỏi (bỏ qua số thứ tự Câu 1, Câu 2...) để phát hiện các câu bị lặp trong đề.
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: TRỘN ĐỀ ==================== -->
+  <div id="panel-mix" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title">Cấu hình trộn đề trắc nghiệm</h2>
+
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label class="field-label" for="mixCount">Số lượng mã đề</label>
+          <input id="mixCount" class="input-sm" type="number" min="1" max="20" value="4" />
+        </div>
+        <div>
+          <label class="field-label" for="mixStartCode">Mã đề bắt đầu</label>
+          <input id="mixStartCode" class="input-sm" type="number" min="1" value="101" />
+        </div>
+      </div>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="mixShuffleQ" checked />
+        <div>
+          <span class="toggle-label">Đảo thứ tự câu hỏi</span>
+          <span class="toggle-sub">Tự đánh lại Câu 1 → n cho từng mã đề</span>
+        </div>
+      </label>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="mixShuffleOpt" checked />
+        <div>
+          <span class="toggle-label">Đảo phương án A / B / C / D</span>
+          <span class="toggle-sub">Tự khóa các câu có "Cả A, B, C đều đúng", "Tất cả..."</span>
+        </div>
+      </label>
+
+      <button id="btnMixExam" class="btn-primary" style="margin-top:9px;">
+        🔀 Trộn đề &amp; Tạo bảng đáp án
+      </button>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Quy ước nhận diện đề gốc</h2>
+      <div class="note-box">
+        • Mỗi câu bắt đầu bằng <strong>Câu 1:</strong> (hoặc <strong>Câu 1.</strong>).<br />
+        • Mỗi phương án <strong>A.</strong>, <strong>B.</strong>, <strong>C.</strong>, <strong>D.</strong> nằm trên 1 dòng riêng (nếu đang chung dòng, bấm <em>Xuống dòng A/B/C/D</em> ở tab Soạn đề trước).<br />
+        • Đáp án đúng: <u>gạch chân</u> hoặc <span style="color:#dc2626;font-weight:600;">tô đỏ</span> chữ cái đáp án (vd: <u>A.</u>). Khi trộn xong sẽ tự ẩn dấu đáp án trong đề và tạo <strong>Bảng đáp án tổng hợp</strong> ở trang cuối.<br />
+        • <strong>Bảo toàn 100%</strong> chỉ số hóa học (H₂O, Fe³⁺), công thức Equation và hình ảnh!
+      </div>
+    </div>
   </div>
 
   <div class="footer-note">
-    Mẹo: Bấm thẳng nút <strong>ChemFormat</strong> trên tab <strong>Home</strong> để chạy 1-Click không cần mở bảng này. Hoàn tác bằng <strong>Cmd + Z</strong>.
+    Mẹo: Nút <strong>ChemFormat</strong> trên tab <strong>Home</strong> chạy 1-Click ngay không cần mở bảng này. Hoàn tác bằng <strong>Cmd + Z</strong>.
   </div>
 </body>
 </html>

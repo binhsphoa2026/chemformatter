@@ -1211,14 +1211,189 @@
     });
   }
 
+  const REACTION_ARROWS = [
+    { id: "to", label: "t°", top: "t0", bottom: "", eq: false },
+    { id: "h2so4_to", label: "H₂SO₄ đ, t°", top: "H2SO4 đ, t0", bottom: "", eq: false },
+    { id: "este", label: "đ/c Este", top: "H2SO4 đặc", bottom: "t0", eq: true },
+    { id: "ni_to_p", label: "Ni, t°, p", top: "Ni, t0, p", bottom: "", eq: false },
+    { id: "lialh4", label: "LiAlH₄, t°", top: "LiAlH4, t0", bottom: "", eq: false },
+    { id: "h_plus", label: "H⁺, t°", top: "H+, t0", bottom: "", eq: false },
+    { id: "xt_to", label: "xt, t°", top: "xt, t0", bottom: "", eq: false },
+    { id: "cao_to", label: "CaO, t°", top: "CaO, t0", bottom: "", eq: false },
+    { id: "ni_to", label: "Ni, t°", top: "Ni, t0", bottom: "", eq: false },
+    { id: "pd_to", label: "Pđ, t°", top: "Pđ, t0", bottom: "", eq: false },
+    { id: "cracking", label: "Cracking", top: "xt, cracking", bottom: "t0", eq: false },
+    { id: "thuan_nghich", label: "Thuận nghịch ⇌", top: "", bottom: "", eq: true }
+  ];
+
+  function escapeXml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function ommlRun(text) {
+    if (!text) return "";
+    return (
+      '<m:r><m:rPr><m:nor/></m:rPr>' +
+      '<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/></w:rPr>' +
+      '<m:t xml:space="preserve">' + escapeXml(text) + "</m:t></m:r>"
+    );
+  }
+
+  /**
+   * Convert a chemical condition string (e.g. "H2SO4 đ, t0", "H+, t0") into OMML runs
+   * with proper <m:sSub> and <m:sSup> elements so it renders crisply in Word Equation.
+   */
+  function chemTextToOmml(rawText) {
+    if (!rawText) return "";
+    const text = String(rawText).trim();
+    const spans = collectParagraphSpans(text, DEFAULT_OPTIONS);
+    if (spans.length === 0) return ommlRun(text);
+
+    // Flatten into character-level styled segments: { text, style: "" | "SUB" | "SUP" }
+    const segments = [];
+    const pushSeg = (str, style) => {
+      if (!str) return;
+      if (segments.length > 0 && segments[segments.length - 1].style === style) {
+        segments[segments.length - 1].text += str;
+      } else {
+        segments.push({ text: str, style });
+      }
+    };
+
+    let cursor = 0;
+    for (const sp of spans) {
+      if (sp.start > cursor) pushSeg(text.slice(cursor, sp.start), "");
+      const opsSorted = sp.ops.slice().sort((a, b) => a.relStart - b.relStart);
+      let subCur = 0;
+      for (const op of opsSorted) {
+        if (op.relStart > subCur) pushSeg(sp.text.slice(subCur, op.relStart), "");
+        const segTxt = sp.text.slice(op.relStart, op.relStart + op.length);
+        if (op.kind === "SUB") pushSeg(segTxt, "SUB");
+        else if (op.kind === "SUP") pushSeg(segTxt, "SUP");
+        else if (op.kind === "REPLACE") pushSeg(op.replacement, "");
+        subCur = op.relStart + op.length;
+      }
+      if (subCur < sp.text.length) pushSeg(sp.text.slice(subCur), "");
+      cursor = sp.end;
+    }
+    if (cursor < text.length) pushSeg(text.slice(cursor), "");
+
+    let xml = "";
+    let i = 0;
+    while (i < segments.length) {
+      const cur = segments[i];
+      if (cur.style === "") {
+        const next1 = segments[i + 1];
+        const next2 = segments[i + 2];
+        if (next1 && (next1.style === "SUB" || next1.style === "SUP")) {
+          // Attach subscript/superscript to the last character of cur.text
+          const prefix = cur.text.slice(0, -1);
+          const baseCh = cur.text.slice(-1);
+          if (prefix) xml += ommlRun(prefix);
+
+          if (next1.style === "SUB" && next2 && next2.style === "SUP") {
+            xml +=
+              "<m:sSubSup><m:e>" + ommlRun(baseCh) + "</m:e>" +
+              "<m:sub>" + ommlRun(next1.text) + "</m:sub>" +
+              "<m:sup>" + ommlRun(next2.text) + "</m:sup></m:sSubSup>";
+            i += 3;
+          } else if (next1.style === "SUB") {
+            xml +=
+              "<m:sSub><m:e>" + ommlRun(baseCh) + "</m:e>" +
+              "<m:sub>" + ommlRun(next1.text) + "</m:sub></m:sSub>";
+            i += 2;
+          } else {
+            xml +=
+              "<m:sSup><m:e>" + ommlRun(baseCh) + "</m:e>" +
+              "<m:sup>" + ommlRun(next1.text) + "</m:sup></m:sSup>";
+            i += 2;
+          }
+        } else {
+          xml += ommlRun(cur.text);
+          i++;
+        }
+      } else {
+        xml += ommlRun(cur.text);
+        i++;
+      }
+    }
+    return xml;
+  }
+
+  /**
+   * Build a complete Word OOXML package containing an inline Word Equation
+   * for a chemical reaction arrow (→ or ⇌) with optional top/bottom conditions.
+   */
+  function buildReactionArrowOoxml(topText, bottomText, isEquilibrium) {
+    const arrowChar = isEquilibrium ? "\u21cc" : "\u2192";
+    const top = (topText || "").trim();
+    const bottom = (bottomText || "").trim();
+
+    let mathInner = ommlRun(arrowChar);
+    if (top && bottom) {
+      mathInner =
+        "<m:limLow><m:e>" +
+        "<m:limUpp><m:e>" + ommlRun(arrowChar) + "</m:e>" +
+        "<m:lim>" + chemTextToOmml(top) + "</m:lim></m:limUpp>" +
+        "</m:e><m:lim>" + chemTextToOmml(bottom) + "</m:lim></m:limLow>";
+    } else if (top) {
+      mathInner =
+        "<m:limUpp><m:e>" + ommlRun(arrowChar) + "</m:e>" +
+        "<m:lim>" + chemTextToOmml(top) + "</m:lim></m:limUpp>";
+    } else if (bottom) {
+      mathInner =
+        "<m:limLow><m:e>" + ommlRun(arrowChar) + "</m:e>" +
+        "<m:lim>" + chemTextToOmml(bottom) + "</m:lim></m:limLow>";
+    }
+
+    return (
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">' +
+      '<pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">' +
+      '<pkg:xmlData><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+      "</Relationships></pkg:xmlData></pkg:part>" +
+      '<pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">' +
+      '<pkg:xmlData><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+      'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">' +
+      "<w:body><w:p>" +
+      '<w:r><w:t xml:space="preserve"> </w:t></w:r>' +
+      "<m:oMath>" + mathInner + "</m:oMath>" +
+      '<w:r><w:t xml:space="preserve"> </w:t></w:r>' +
+      "</w:p></w:body></w:document></pkg:xmlData></pkg:part></pkg:package>"
+    );
+  }
+
+  /**
+   * Insert a formatted Word Equation reaction arrow at the current selection/cursor.
+   */
+  async function insertReactionArrowInWord(topText, bottomText, isEquilibrium) {
+    const ooxml = buildReactionArrowOoxml(topText, bottomText, isEquilibrium);
+    return Word.run(async (context) => {
+      const sel = context.document.getSelection();
+      sel.insertOoxml(ooxml, Word.InsertLocation.replace);
+      await context.sync();
+      return { inserted: true };
+    });
+  }
+
   return {
     DEFAULT_OPTIONS,
+    REACTION_ARROWS,
     collectParagraphSpans,
     findAllNonOverlapping,
     escapeWordSearch,
     previewHtml,
     applySpansToWordRanges,
     formatInWord,
-    clearInWordSelection
+    clearInWordSelection,
+    chemTextToOmml,
+    buildReactionArrowOoxml,
+    insertReactionArrowInWord
   };
 });
