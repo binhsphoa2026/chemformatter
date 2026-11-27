@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChemFormatter — Add-in 1-Click Hóa học cho Word macOS</title>
-  <script src="./chem-engine.js"></script>
+  <title>ChemFormatter Pro — Add-in 1-Click Hóa học cho Word (macOS &amp; Windows)</title>
+  <script src="./chem-engine.js?v=2.1.1"></script>
+  <script src="./chem-balancer.js?v=2.1.1"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -19,21 +20,21 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 32px 18px 60px;
+      padding: 28px 18px 60px;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
     }
     .container {
-      max-width: 780px;
+      max-width: 820px;
       margin: 0 auto;
     }
     .hero {
       display: flex;
       align-items: center;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
     .hero img {
       width: 60px;
@@ -43,13 +44,27 @@
     }
     .hero h1 {
       margin: 0;
-      font-size: 26px;
+      font-size: 25px;
       letter-spacing: -0.02em;
     }
     .hero p {
       margin: 4px 0 0;
       color: var(--muted);
-      font-size: 15px;
+      font-size: 14.5px;
+    }
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+    .pill {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
     }
     .card {
       background: var(--card);
@@ -74,17 +89,48 @@
       margin-left: 6px;
       vertical-align: middle;
     }
+    .os-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+      margin: 14px 0 18px;
+    }
+    .os-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    .os-tab.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+    .os-panel {
+      display: none;
+    }
+    .os-panel.active {
+      display: block;
+    }
     .url-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .url-input {
       flex: 1;
       padding: 9px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .btn {
@@ -107,6 +153,11 @@
       color: #fff;
       box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
     }
+    .btn-win {
+      background: linear-gradient(135deg, #0369a1, #2563eb);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
     .btn-outline {
       background: #f8fafc;
       color: var(--text);
@@ -115,31 +166,28 @@
     .btn-row {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 10px;
       margin: 12px 0;
     }
-    .code-block {
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 12px 14px;
-      border-radius: 9px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12.5px;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      word-break: break-all;
-      margin: 8px 0;
-    }
     ol.steps {
-      margin: 10px 0 0;
+      margin: 8px 0 0;
       padding-left: 20px;
     }
     ol.steps li {
       margin-bottom: 7px;
     }
+    .note {
+      background: #f1f5f9;
+      border-radius: 9px;
+      padding: 11px 13px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
     .demo-area {
       width: 100%;
-      min-height: 70px;
+      min-height: 68px;
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 10px 12px;
@@ -157,7 +205,6 @@
     .chem-sym { color: #0369a1; font-weight: 600; }
     .toast {
       display: inline-block;
-      margin-left: 8px;
       font-size: 13px;
       color: #059669;
       font-weight: 600;
@@ -177,62 +224,116 @@
 <body>
   <div class="container">
     <div class="hero">
-      <img src="./assets/icon-128.png" alt="ChemFormatter" />
+      <img src="./assets/icon-128.png" alt="ChemFormatter Pro" />
       <div>
-        <h1>ChemFormatter cho Word (Office 365 macOS)</h1>
-        <p>Add-in chuẩn Office 365 — <strong>Không dùng VBA</strong>, có nút 1-Click ngay trên thanh Ribbon.</p>
+        <h1>ChemFormatter Pro cho Microsoft Word</h1>
+        <p>Add-in chuẩn Office 365 cho <strong>macOS, Windows &amp; Word Web</strong> — Không dùng VBA, nút 1-Click ngay trên Ribbon.</p>
       </div>
     </div>
 
+    <div class="feature-pills">
+      <span class="pill">⚡ 1-Click Chỉ số Hóa học &amp; Ion</span>
+      <span class="pill">⚖️ Cân bằng PT Oxi hóa-Khử &amp; Ion</span>
+      <span class="pill">➡️ 12 Mũi tên Điều kiện (Equation)</span>
+      <span class="pill">📝 Soạn đề &amp; Lọc câu trùng</span>
+      <span class="pill">🔀 Trộn đề giữ nguyên H₂O / Ảnh</span>
+      <span class="pill">🔄 Tự động cập nhật</span>
+    </div>
+
     <div class="card">
-      <h2>Cài đặt vào Word trên macOS <span class="badge">Chỉ làm 1 lần</span></h2>
+      <h2>Cài đặt vào Microsoft Word <span class="badge">v2.1.1 &bull; Chỉ làm 1 lần</span></h2>
 
       <div id="httpsWarn" class="warn-banner">
-        Lưu ý: Bạn đang mở trang này ở máy cục bộ. Hãy tải thư mục <code>web</code> lên Cloudflare Pages hoặc GitHub Pages trước (hoặc dán link <code>https://...</code> của bạn vào ô bên dưới) để tạo bộ cài chuẩn.
+        Lưu ý: Bạn đang mở trang này ở máy cục bộ. Hãy mở qua đường dẫn <code>https://...</code> trên GitHub Pages hoặc Cloudflare Pages để tạo bộ cài chuẩn.
       </div>
 
-      <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:5px;">
+      <label style="font-size:12.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:5px;">
         Đường dẫn HTTPS của Add-in (tự động nhận diện):
       </label>
       <div class="url-row">
-        <input id="baseUrlInput" class="url-input" type="url" placeholder="https://chemformatter.pages.dev" />
+        <input id="baseUrlInput" class="url-input" type="url" placeholder="https://binhsphoa2026.github.io/chemformatter" />
       </div>
 
-      <h3 style="font-size:15px;margin:14px 0 6px;">Cách A (Khuyên dùng — 5 giây, tự động hoàn toàn):</h3>
-      <p style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">
-        Bấm nút bên dưới để chép lệnh cài đặt → Mở <strong>Terminal</strong> trên Mac (<code>Cmd + Space</code> gõ <code>Terminal</code>) → Dán (<code>Cmd + V</code>) rồi nhấn <code>Enter</code>.
-      </p>
-      <div class="btn-row">
-        <button id="btnCopyCmd" class="btn btn-primary">📋 Sao chép lệnh cài tự động cho Mac</button>
-        <span id="cmdToast" class="toast"></span>
+      <!-- Platform selector -->
+      <div class="os-tabs" role="tablist">
+        <button class="os-tab active" data-os="mac">🍎 macOS</button>
+        <button class="os-tab" data-os="win">🪟 Windows</button>
+        <button class="os-tab" data-os="web">🌐 Word Web</button>
       </div>
 
-      <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+      <!-- ==================== MACOS ==================== -->
+      <div id="os-mac" class="os-panel active">
+        <h3 style="font-size:15px;margin:0 0 6px;">Cách A (Khuyên dùng — 5 giây, tự động hoàn toàn):</h3>
+        <p style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">
+          Bấm nút bên dưới để chép lệnh cài đặt → Mở <strong>Terminal</strong> trên Mac (<code>Cmd + Space</code> gõ <code>Terminal</code>) → Dán (<code>Cmd + V</code>) rồi nhấn <code>Enter</code>.
+        </p>
+        <div class="btn-row">
+          <button id="btnCopyCmd" class="btn btn-primary">📋 Sao chép lệnh cài tự động cho Mac</button>
+          <span id="cmdToast" class="toast"></span>
+        </div>
 
-      <h3 style="font-size:15px;margin:0 0 6px;">Cách B (Kéo thả bằng chuột trên Finder — không dùng Terminal):</h3>
-      <div class="btn-row">
-        <button id="btnDownloadXml" class="btn btn-outline">⬇️ 1. Tải file ChemFormatter.xml</button>
-        <button id="btnCopyPath" class="btn btn-outline">📂 2. Chép đường dẫn thư mục Word Add-in</button>
-        <span id="xmlToast" class="toast"></span>
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+
+        <h3 style="font-size:15px;margin:0 0 6px;">Cách B (Kéo thả bằng chuột trên Finder — không dùng Terminal):</h3>
+        <div class="btn-row">
+          <button id="btnDownloadXmlMac" class="btn btn-outline">⬇️ 1. Tải file ChemFormatter.xml</button>
+          <button id="btnCopyPath" class="btn btn-outline">📂 2. Chép đường dẫn thư mục Word</button>
+          <span id="xmlToast" class="toast"></span>
+        </div>
+        <ol class="steps" style="font-size:13.5px;color:var(--muted);">
+          <li>Mở <strong>Finder</strong> → nhấn <strong><code>Cmd + Shift + G</code></strong> → dán <code>~/Library/Containers/com.microsoft.Word/Data/Documents/wef</code> → nhấn <code>Enter</code>.</li>
+          <li>Kéo file <strong><code>ChemFormatter.xml</code></strong> vừa tải thả vào thư mục <code>wef</code>.</li>
+        </ol>
+
+        <div class="note">
+          <strong>Kích hoạt lần đầu trong Word Mac:</strong> Thoát hẳn Word (<code>Cmd + Q</code>) rồi mở lại → vào tab <strong>Insert → Add-ins → My Add-ins → chọn ChemFormatter</strong>. Từ giờ nút <strong>ChemFormat</strong> &amp; <strong>Tùy chọn</strong> sẽ luôn nằm sẵn trên tab <strong>Home</strong>!
+        </div>
       </div>
-      <ol class="steps" style="font-size:13.5px;color:var(--muted);">
-        <li>Bấm nút <strong>1. Tải file ChemFormatter.xml</strong> ở trên.</li>
-        <li>Mở <strong>Finder</strong> trên Mac → nhấn tổ hợp phím <strong><code>Cmd + Shift + G</code></strong> → dán đường dẫn <code>~/Library/Containers/com.microsoft.Word/Data/Documents/wef</code> → nhấn <code>Enter</code>. <em>(Nếu chưa có thư mục <code>wef</code>, tạo thư mục mới tên là <code>wef</code> bên trong <code>Documents</code>)</em>.</li>
-        <li>Kéo file <strong><code>ChemFormatter.xml</code></strong> vừa tải thả vào thư mục <code>wef</code> đó.</li>
-      </ol>
 
-      <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+      <!-- ==================== WINDOWS ==================== -->
+      <div id="os-win" class="os-panel">
+        <h3 style="font-size:15px;margin:0 0 6px;">Cài đặt 1-Click cho Word trên Windows (Office 365 / 2019 / 2021):</h3>
+        <p style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">
+          Bộ cài tự động tạo thư mục chia sẻ nội bộ và đăng ký <strong>ChemFormatter Pro</strong> vào Word Windows (không dùng VBA, dùng chung bản cập nhật với macOS).
+        </p>
+        <div class="btn-row">
+          <button id="btnDownloadWinBat" class="btn btn-win">⬇️ Tải bộ cài 1-Click Windows (.bat)</button>
+          <button id="btnDownloadWinUninstall" class="btn btn-outline">🗑️ Tải file gỡ cài đặt (.bat)</button>
+        </div>
+        <ol class="steps" style="font-size:13.5px;">
+          <li>Bấm nút <strong>Tải bộ cài 1-Click Windows (.bat)</strong> ở trên.</li>
+          <li><strong>Nhấp đúp</strong> vào file <code>Install-ChemFormatter-Windows.bat</code> vừa tải về <em>(nếu Windows hiện cảnh báo SmartScreen, bấm <strong>More info → Run anyway</strong>; khi hiện hộp thoại xác nhận quyền tạo thư mục chia sẻ, bấm <strong>Yes</strong>)</em>.</li>
+          <li>Mở <strong>Microsoft Word</strong> → chọn tab <strong>Insert → Add-ins → My Add-ins</strong> → chọn tab <strong>SHARED FOLDER</strong> → nhấp vào <strong>ChemFormatter</strong> → bấm <strong>Add</strong>.</li>
+          <li><strong>Xong!</strong> Quay lại tab <strong>Home</strong>, bạn sẽ thấy ngay nút <strong>ChemFormat</strong> (1-Click) và <strong>Tùy chọn</strong> (Cân bằng PT, 12 mũi tên, Soạn đề, Trộn đề)!</li>
+        </ol>
+        <div class="note">
+          <strong>Mẹo:</strong> Nếu máy Windows của bạn bị công ty khóa quyền tạo thư mục chia sẻ, hãy chuyển sang tab <strong>🌐 Word Web</strong> bên cạnh để nạp trực tiếp file <code>ChemFormatter.xml</code> trong 5 giây mà không cần quyền Admin.
+        </div>
+      </div>
 
-      <h3 style="font-size:15px;margin:0 0 6px;">Bước cuối cùng: Kích hoạt lần đầu trong Microsoft Word</h3>
-      <ol class="steps" style="font-size:14px;">
-        <li>Khởi động lại <strong>Microsoft Word</strong> trên Mac, mở một tài liệu bất kỳ.</li>
-        <li>Trên thanh Ribbon, chọn tab <strong>Insert</strong> (Chèn) → bấm mũi tên nhỏ cạnh nút <strong>Add-ins</strong> → chọn <strong>My Add-ins</strong> → nhấp vào <strong>ChemFormatter</strong>.</li>
-        <li><strong>Xong!</strong> Từ giờ ngay trên tab <strong>Home</strong> của Word sẽ luôn có nút <strong>ChemFormat</strong> — bấm <strong>1-Click</strong> là tự nhận diện &amp; định dạng toàn bộ tài liệu mà không cần bôi đen!</li>
-      </ol>
+      <!-- ==================== WORD WEB ==================== -->
+      <div id="os-web" class="os-panel">
+        <h3 style="font-size:15px;margin:0 0 6px;">Cài nhanh trên Word Online (chạy trên trình duyệt — cả Windows &amp; Mac):</h3>
+        <div class="btn-row">
+          <button id="btnDownloadXmlWeb" class="btn btn-primary">⬇️ Tải file ChemFormatter.xml</button>
+        </div>
+        <ol class="steps" style="font-size:13.5px;">
+          <li>Bấm nút trên để tải file <strong><code>ChemFormatter.xml</code></strong> về máy.</li>
+          <li>Mở một tài liệu bất kỳ trên <a href="https://word.cloud.microsoft/" target="_blank" rel="noopener">Microsoft Word Online</a>.</li>
+          <li>Vào tab <strong>Insert → Add-ins → More Add-ins</strong> → chọn <strong>MY ADD-INS → Upload My Add-in</strong>.</li>
+          <li>Chọn file <strong><code>ChemFormatter.xml</code></strong> vừa tải → bấm <strong>Upload</strong> là dùng được ngay lập tức!</li>
+        </ol>
+      </div>
     </div>
 
     <div class="card">
-      <h2>Thử nghiệm trực tiếp bộ nhận diện Hóa học</h2>
+      <h2>⚖️ Thử nghiệm Cân bằng Phương trình Hóa học trực tiếp</h2>
+      <input id="balDemoInput" class="url-input" style="width:100%;font-family:inherit;font-size:14.5px;" type="text" value="KMnO4 + FeSO4 + H2SO4 -> Fe2(SO4)3 + MnSO4 + K2SO4 + H2O" />
+      <div id="balDemoOutput" class="demo-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>🧪 Thử nghiệm Định dạng Công thức &amp; Ion trực tiếp</h2>
       <textarea id="demoInput" class="demo-area">Câu 1: Cho 10,8g Al tác dụng với H2SO4(đặc) nóng (t0) -> Al2(SO4)3 + SO2 + H2O.
 Phương trình ion: Fe2+ + MnO4- + 8H+ -> Fe3+ + Mn2+ + 4H2O và SO4^2- + Ba2+ <=> BaSO4.
 Polime & hữu cơ: (C6H10O5)n, (-CH2-CH2-)n, CnH2n+2, Vitamin B12, 25 m2.</textarea>
@@ -248,7 +349,7 @@ Polime & hữu cơ: (C6H10O5)n, (-CH2-CH2-)n, CnH2n+2, Vitamin B12, 25 m2.</text
           let p = loc.pathname.replace(/\/index\.html$/i, "").replace(/\/+$/, "");
           return loc.origin + p;
         }
-        return "https://ten-web-cua-ban.pages.dev";
+        return "https://binhsphoa2026.github.io/chemformatter";
       }
 
       const urlInput = document.getElementById("baseUrlInput");
@@ -257,6 +358,21 @@ Polime & hữu cơ: (C6H10O5)n, (-CH2-CH2-)n, CnH2n+2, Vitamin B12, 25 m2.</text
       if (window.location.protocol !== "https:") {
         document.getElementById("httpsWarn").style.display = "block";
       }
+
+      // Auto-select Windows tab if opened on Windows!
+      const isWin = /Windows/i.test(navigator.userAgent);
+      function selectOsTab(os) {
+        document.querySelectorAll(".os-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-os") === os);
+        });
+        ["mac", "win", "web"].forEach((k) => {
+          document.getElementById("os-" + k).classList.toggle("active", k === os);
+        });
+      }
+      document.querySelectorAll(".os-tab").forEach((btn) => {
+        btn.addEventListener("click", () => selectOsTab(btn.getAttribute("data-os")));
+      });
+      if (isWin) selectOsTab("win");
 
       function buildManifestXml(rawBase) {
         const baseUrl = rawBase.trim().replace(/\/+$/, "");
@@ -272,11 +388,11 @@ Polime & hữu cơ: (C6H10O5)n, (-CH2-CH2-)n, CnH2n+2, Vitamin B12, 25 m2.</text
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>9c4e7f20-8a31-4d5b-9e62-1f0b8c3d4e51</Id>
-  <Version>1.0.0.0</Version>
+  <Version>2.1.1.0</Version>
   <ProviderName>ChemFormatter</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="ChemFormatter"/>
-  <Description DefaultValue="1-Click định dạng công thức hóa học, điện tích ion và mũi tên phản ứng cho Microsoft Word."/>
+  <Description DefaultValue="1-Click định dạng công thức hóa học, cân bằng phương trình, soạn và trộn đề cho Microsoft Word."/>
   <IconUrl DefaultValue="${baseUrl}/assets/icon-32.png"/>
   <HighResolutionIconUrl DefaultValue="${baseUrl}/assets/icon-64.png"/>
   <SupportUrl DefaultValue="${baseUrl}/index.html"/>
@@ -358,23 +474,114 @@ Polime & hữu cơ: (C6H10O5)n, (-CH2-CH2-)n, CnH2n+2, Vitamin B12, 25 m2.</text
         <bt:Url id="LearnMore.Url" DefaultValue="${baseUrl}/index.html"/>
       </bt:Urls>
       <bt:ShortStrings>
-        <bt:String id="GetStarted.Title" DefaultValue="ChemFormatter đã sẵn sàng!"/>
+        <bt:String id="GetStarted.Title" DefaultValue="ChemFormatter Pro đã sẵn sàng!"/>
         <bt:String id="Group.Label" DefaultValue="ChemFormatter"/>
         <bt:String id="AutoButton.Label" DefaultValue="ChemFormat"/>
         <bt:String id="AutoButton.Title" DefaultValue="1-Click Định dạng Hóa học"/>
         <bt:String id="TaskpaneBtn.Label" DefaultValue="Tùy chọn"/>
-        <bt:String id="TaskpaneBtn.Title" DefaultValue="Bảng điều khiển ChemFormatter"/>
+        <bt:String id="TaskpaneBtn.Title" DefaultValue="Bảng điều khiển ChemFormatter Pro"/>
       </bt:ShortStrings>
       <bt:LongStrings>
         <bt:String id="GetStarted.Desc" DefaultValue="Bấm nút ChemFormat trên tab Home để định dạng công thức hóa học chỉ với 1-click."/>
         <bt:String id="AutoButton.Tooltip" DefaultValue="1-Click định dạng toàn bộ tài liệu (hoặc vùng bôi đen): H₂O, Fe³⁺, SO₄²⁻, mũi tên phản ứng."/>
-        <bt:String id="TaskpaneBtn.Tooltip" DefaultValue="Mở bảng tùy chọn bật/tắt chỉ số dưới, điện tích ion, mũi tên và xem thử trực tiếp."/>
+        <bt:String id="TaskpaneBtn.Tooltip" DefaultValue="Mở bảng ChemFormatter Pro: Cân bằng PT, 12 mũi tên phản ứng, Soạn đề, Trộn đề và Cập nhật."/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>
 </OfficeApp>`;
       }
 
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin);
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      function buildWindowsInstallerBat(rawBase) {
+        const xml = buildManifestXml(rawBase);
+        const b64 = utf8ToBase64(xml);
+        const lines = [
+          "@echo off",
+          "chcp 65001 >nul",
+          "title Cai dat ChemFormatter Pro cho Microsoft Word (Windows)",
+          "echo =============================================================",
+          "echo   CAI DAT CHEMFORMATTER PRO CHO MICROSOFT WORD (WINDOWS)",
+          "echo =============================================================",
+          "echo.",
+          'set "ADDIN_DIR=%USERPROFILE%\\ChemFormatterAddin"',
+          'set "SHARE_NAME=ChemFormatterAddin"',
+          'set "CAT_GUID={F4B7A102-3C9E-4B2A-8D11-9E5C2A7B4F01}"',
+          'set "SHARE_URL=\\\\%COMPUTERNAME%\\%SHARE_NAME%"',
+          "",
+          'if not exist "%ADDIN_DIR%" mkdir "%ADDIN_DIR%"',
+          "",
+          "echo [1/3] Dang tao file cau hinh ChemFormatter.xml...",
+          `set "XML_B64=${b64}"`,
+          'powershell -NoProfile -Command "[System.IO.File]::WriteAllBytes(\'%ADDIN_DIR%\\ChemFormatter.xml\', [System.Convert]::FromBase64String($env:XML_B64))"',
+          'if not exist "%ADDIN_DIR%\\ChemFormatter.xml" (',
+          "  echo LOI: Khong the tao file ChemFormatter.xml!",
+          "  pause",
+          "  exit /b 1",
+          ")",
+          "",
+          "echo [2/3] Dang dang ky Trusted Add-in Catalog vao Microsoft Word...",
+          'reg add "HKCU\\Software\\Microsoft\\Office\\16.0\\WEF\\TrustedCatalogs\\%CAT_GUID%" /v Id /t REG_SZ /d "%CAT_GUID%" /f >nul',
+          'reg add "HKCU\\Software\\Microsoft\\Office\\16.0\\WEF\\TrustedCatalogs\\%CAT_GUID%" /v Url /t REG_SZ /d "%SHARE_URL%" /f >nul',
+          'reg add "HKCU\\Software\\Microsoft\\Office\\16.0\\WEF\\TrustedCatalogs\\%CAT_GUID%" /v Flags /t REG_DWORD /d 1 /f >nul',
+          "",
+          "echo [3/3] Dang tao thu muc chia se noi bo %SHARE_URL%...",
+          "echo (Neu Windows hoi quyen Administrator, hay bam YES de hoan tat)",
+          'net share %SHARE_NAME% >nul 2>&1',
+          "if errorlevel 1 (",
+          '  powershell -NoProfile -Command "Start-Process net -ArgumentList \'share %SHARE_NAME%=\\"%ADDIN_DIR%\\" /GRANT:Everyone,READ\' -Verb RunAs -Wait"',
+          ")",
+          "",
+          "echo.",
+          "echo =============================================================",
+          "echo   HOAN TAT! Buoc cuoi cung trong Microsoft Word:",
+          "echo   1. Mo Microsoft Word (hoac dong han Word mo lai).",
+          "echo   2. Vao tab Insert -^> Add-ins -^> My Add-ins.",
+          "echo   3. Chuyen sang tab SHARED FOLDER -^> chon ChemFormatter -^> Add.",
+          "echo   4. Quay lai tab Home de dung nut 1-Click ChemFormat!",
+          "echo =============================================================",
+          "echo.",
+          "pause"
+        ];
+        return lines.join("\r\n") + "\r\n";
+      }
+
+      function buildWindowsUninstallerBat() {
+        const lines = [
+          "@echo off",
+          "chcp 65001 >nul",
+          "title Go cai dat ChemFormatter Pro (Windows)",
+          'set "ADDIN_DIR=%USERPROFILE%\\ChemFormatterAddin"',
+          'set "SHARE_NAME=ChemFormatterAddin"',
+          'set "CAT_GUID={F4B7A102-3C9E-4B2A-8D11-9E5C2A7B4F01}"',
+          "",
+          "echo Dang go ChemFormatter Pro khoi Microsoft Word...",
+          'reg delete "HKCU\\Software\\Microsoft\\Office\\16.0\\WEF\\TrustedCatalogs\\%CAT_GUID%" /f >nul 2>&1',
+          'powershell -NoProfile -Command "Start-Process net -ArgumentList \'share %SHARE_NAME% /DELETE /Y\' -Verb RunAs -Wait" >nul 2>&1',
+          'if exist "%ADDIN_DIR%" rmdir /s /q "%ADDIN_DIR%"',
+          "echo Da go cai dat thanh cong! Hay khoi dong lai Word.",
+          "pause"
+        ];
+        return lines.join("\r\n") + "\r\n";
+      }
+
+      // macOS buttons
       document.getElementById("btnCopyCmd").addEventListener("click", async () => {
         const xml = buildManifestXml(urlInput.value);
         const cmd =
@@ -382,21 +589,19 @@ Polime & hữu cơ: (C6H10O5)n, (-CH2-CH2-)n, CnH2n+2, Vitamin B12, 25 m2.</text
           `mkdir -p "$WEF" && cat << 'EOF_CHEM' > "$WEF/ChemFormatter.xml"\n` +
           xml +
           `\nEOF_CHEM\n` +
-          `echo "✅ Đã cài ChemFormatter vào Word thành công!" && open -a "Microsoft Word"`;
+          `echo "✅ Đã cài ChemFormatter Pro vào Word thành công!" && open -a "Microsoft Word"`;
         await navigator.clipboard.writeText(cmd);
         const toast = document.getElementById("cmdToast");
-        toast.textContent = "✓ Đã chép lệnh! Hãy dán (Cmd+V) vào Terminal rồi nhấn Enter.";
+        toast.textContent = "✓ Đã chép lệnh! Dán (Cmd+V) vào Terminal rồi nhấn Enter.";
         setTimeout(() => { toast.textContent = ""; }, 5000);
       });
 
-      document.getElementById("btnDownloadXml").addEventListener("click", () => {
-        const xml = buildManifestXml(urlInput.value);
-        const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "ChemFormatter.xml";
-        a.click();
-        URL.revokeObjectURL(a.href);
+      document.getElementById("btnDownloadXmlMac").addEventListener("click", () => {
+        downloadFile("ChemFormatter.xml", buildManifestXml(urlInput.value), "application/xml;charset=utf-8");
+      });
+
+      document.getElementById("btnDownloadXmlWeb").addEventListener("click", () => {
+        downloadFile("ChemFormatter.xml", buildManifestXml(urlInput.value), "application/xml;charset=utf-8");
       });
 
       document.getElementById("btnCopyPath").addEventListener("click", async () => {
@@ -406,6 +611,16 @@ Polime & hữu cơ: (C6H10O5)n, (-CH2-CH2-)n, CnH2n+2, Vitamin B12, 25 m2.</text
         setTimeout(() => { toast.textContent = ""; }, 5000);
       });
 
+      // Windows buttons
+      document.getElementById("btnDownloadWinBat").addEventListener("click", () => {
+        downloadFile("Install-ChemFormatter-Windows.bat", buildWindowsInstallerBat(urlInput.value), "text/plain;charset=utf-8");
+      });
+
+      document.getElementById("btnDownloadWinUninstall").addEventListener("click", () => {
+        downloadFile("Uninstall-ChemFormatter-Windows.bat", buildWindowsUninstallerBat(), "text/plain;charset=utf-8");
+      });
+
+      // Live demos
       const demoIn = document.getElementById("demoInput");
       const demoOut = document.getElementById("demoOutput");
       function renderDemo() {
@@ -413,6 +628,21 @@ Polime & hữu cơ: (C6H10O5)n, (-CH2-CH2-)n, CnH2n+2, Vitamin B12, 25 m2.</text
       }
       demoIn.addEventListener("input", renderDemo);
       renderDemo();
+
+      const balIn = document.getElementById("balDemoInput");
+      const balOut = document.getElementById("balDemoOutput");
+      function renderBalDemo() {
+        const res = window.ChemBalancer.balanceEquation(balIn.value);
+        if (res.ok) {
+          balOut.innerHTML = window.ChemEngine.previewHtml(res.balancedText);
+          balOut.style.color = "";
+        } else {
+          balOut.textContent = res.error;
+          balOut.style.color = "#b91c1c";
+        }
+      }
+      balIn.addEventListener("input", renderBalDemo);
+      renderBalDemo();
     })();
   </script>
 </body>

@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_VERSION = "2.1.0";
+  const CURRENT_VERSION = "2.1.1";
   const STORAGE_KEY = "chemformatter_prefs";
   let lastBalancedText = "";
 
